@@ -1,15 +1,7 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
-import Login from './modules/auth/pages/Login'
+import AppRouter from './router/AppRouter';
 
 function App() {
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/login" element={<Login />} />
-        <Route path="/" element={<Login />} />
-      </Routes>
-    </BrowserRouter>
-  )
+  return <AppRouter />;
 }
 
-export default App
+export default App;
