@@ -1,48 +1,60 @@
-from fastapi import FastAPI # pyright: ignore[reportMissingImports]
-from fastapi.middleware.cors import CORSMiddleware # pyright: ignore[reportMissingImports]
-from .routers import auth, usuarios  # 👈 IMPORTAR USUARIOS
-from .database import engine
-from . import models
-from .routers import auth, usuarios, roles, pacientes, citas, tratamientos, historial
-
-
-# Crear tablas (si no existen)
-models.Base.metadata.create_all(bind=engine)
-
-app = FastAPI(
-    title="🦷 SistemOdoo API",
-    description="Backend para Clínica Odontológica",
-    version="1.0.0"
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from .database import engine, Base
+from .config import settings
+from .routers import (
+    auth_router, usuarios_router, roles_router, pacientes_router,
+    solicitudes_router, citas_router, servicios_router,
+    tratamientos_router, pagos_router, notificaciones_router,
+    reportes_router, dashboard_router
 )
 
-# CORS
+# Crear tablas en la base de datos (solo desarrollo)
+# En producción usar migraciones (Alembic)
+Base.metadata.create_all(bind=engine)
+
+app = FastAPI(
+    title=settings.PROJECT_NAME,
+    description=settings.PROJECT_DESCRIPTION,
+    version=settings.VERSION,
+    docs_url="/api/docs",
+    redoc_url="/api/redoc",
+    openapi_url="/api/openapi.json"
+)
+
+# Configuración CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:5174", "http://localhost:3000"],  # Añadí puerto común React
+    allow_origins=["http://localhost:5173", "http://localhost:5174", "http://127.0.0.1:5173"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Rutas
-app.include_router(auth.router)        # /api/auth/*
-app.include_router(usuarios.router)# 👈 /api/usuarios/*
-
-# Incluir todos los routers
-app.include_router(roles.router, prefix="/api/roles", tags=["roles"])
-app.include_router(pacientes.router, prefix="/api/pacientes", tags=["pacientes"])
-app.include_router(citas.router, prefix="/api/citas", tags=["citas"])
-app.include_router(tratamientos.router, prefix="/api/tratamientos", tags=["tratamientos"])
-app.include_router(historial.router, prefix="/api/historial", tags=["historial"])
+# Incluir routers
+api_prefix = settings.API_V1_PREFIX
+app.include_router(auth_router, prefix=api_prefix)
+app.include_router(usuarios_router, prefix=api_prefix)
+app.include_router(roles_router, prefix=api_prefix)
+app.include_router(pacientes_router, prefix=api_prefix)
+app.include_router(solicitudes_router, prefix=api_prefix)
+app.include_router(citas_router, prefix=api_prefix)
+app.include_router(servicios_router, prefix=api_prefix)
+app.include_router(tratamientos_router, prefix=api_prefix)
+app.include_router(pagos_router, prefix=api_prefix)
+app.include_router(notificaciones_router, prefix=api_prefix)
+app.include_router(reportes_router, prefix=api_prefix)
+app.include_router(dashboard_router, prefix=api_prefix)
 
 @app.get("/")
-async def root():
+def root():
     return {
-        "message": "🦷 SistemOdoo API Python",
-        "docs": "/docs",
-        "redoc": "/redoc",
-        "endpoints": {
-            "auth": "/api/auth",
-            "usuarios": "/api/usuarios"
-        }
+        "message": "Consultorio Dental API",
+        "version": settings.VERSION,
+        "docs": "/api/docs",
+        "redoc": "/api/redoc"
     }
+
+@app.get("/health")
+def health_check():
+    return {"status": "healthy", "database": "connected"}

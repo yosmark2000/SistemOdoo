@@ -1,16 +1,23 @@
-from sqlalchemy import create_engine # pyright: ignore[reportMissingImports]
-from sqlalchemy.ext.declarative import declarative_base # pyright: ignore[reportMissingImports]
-from sqlalchemy.orm import sessionmaker # pyright: ignore[reportMissingImports]
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker, declarative_base
 from .config import settings
 
-# URL de conexión - USANDO TU BD EXISTENTE
-SQLALCHEMY_DATABASE_URL = f"postgresql://{settings.DB_USER}:{settings.DB_PASSWORD}@{settings.DB_HOST}:{settings.DB_PORT}/{settings.DB_NAME}"
+# Crear engine de MySQL
+engine = create_engine(
+    settings.DATABASE_URL,
+    pool_size=10,
+    max_overflow=20,
+    pool_pre_ping=True,
+    echo=False  # Cambiar a True para ver queries SQL
+)
 
-engine = create_engine(SQLALCHEMY_DATABASE_URL)
+# Sesión local
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
+# Base para modelos
 Base = declarative_base()
 
+# Dependencia para obtener la sesión de BD
 def get_db():
     db = SessionLocal()
     try:
