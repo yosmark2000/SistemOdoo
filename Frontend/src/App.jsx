@@ -1,7 +1,14 @@
-import AppRouter from './router/AppRouter';
+import React from 'react';
+import { AuthProvider } from './context/AuthContext';
+import { AppRouter } from './router/AppRouter';
+import './index.css';
 
 function App() {
-  return <AppRouter />;
+  return (
+    <AuthProvider>
+      <AppRouter />
+    </AuthProvider>
+  );
 }
 
 export default App;

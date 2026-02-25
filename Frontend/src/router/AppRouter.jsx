@@ -1,81 +1,81 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { useState, useEffect } from 'react';
-import Home from '../modules/public/pages/Home';
-import Login from '../modules/auth/pages/Login';
-import Dashboard from '../modules/dashboard/pages/Dashboard';
-import PacientesPage from '../modules/pacientes/pages/PacientesPage';
-import CitasPage from '../modules/citas/pages/CitasPage';
-import TratamientosPage from '../modules/tratamientos/pages/TratamientosPage';
-import HistorialPage from '../modules/historial/pages/HistorialPage';
+import { useAuth } from '../context/AuthContext';
 
-// Componente para rutas protegidas
+// Layouts
+import MainLayout from '../components/layout/MainLayout';
+import AuthLayout from '../components/layout/AuthLayout';
+
+// Páginas públicas
+import HomePage from '../pages/home/HomePage';
+import Login from '../pages/auth/Login';
+
+// Páginas privadas
+import Dashboard from '../pages/dashboard/Dashboard';
+import PacientesPage from '../pages/pacientes/PacientesPage';
+import CitasPage from '../pages/citas/CitasPage';
+import TratamientosPage from '../pages/tratamientos/TratamientosPage';
+import HistorialPage from '../pages/historial/HistorialPage';
+import SolicitudesPage from '../pages/solicitudes/SolicitudesPage';
+
+// Ruta privada - requiere autenticación
 const PrivateRoute = ({ children }) => {
-  const token = localStorage.getItem('token');
-  return token ? children : <Navigate to="/login" />;
+  const { isAuthenticated, loading } = useAuth();
+  
+  if (loading) return <div className="flex items-center justify-center h-screen">Cargando...</div>;
+  
+  return isAuthenticated ? children : <Navigate to="/login" />;
 };
 
-export default function AppRouter() {
+export const AppRouter = () => {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Rutas públicas */}
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-
-        {/* Rutas protegidas */}
+        {/* ✅ RUTA PRINCIPAL - HOME CON CARRUSEL */}
+        <Route path="/" element={<HomePage />} />
+        
+        {/* ✅ LOGIN - Sin protección */}
+        <Route path="/login" element={<AuthLayout><Login /></AuthLayout>} />
+        
+        {/* ✅ RUTAS PRIVADAS (protegidas) */}
         <Route path="/dashboard" element={
           <PrivateRoute>
-            <Dashboard />
+            <MainLayout><Dashboard /></MainLayout>
           </PrivateRoute>
         } />
-
+        
         <Route path="/pacientes" element={
           <PrivateRoute>
-            <PacientesPage />
+            <MainLayout><PacientesPage /></MainLayout>
           </PrivateRoute>
         } />
-
+        
         <Route path="/citas" element={
           <PrivateRoute>
-            <CitasPage />
+            <MainLayout><CitasPage /></MainLayout>
           </PrivateRoute>
         } />
-
+        
         <Route path="/tratamientos" element={
           <PrivateRoute>
-            <TratamientosPage />
+            <MainLayout><TratamientosPage /></MainLayout>
           </PrivateRoute>
         } />
-
+        
         <Route path="/historial" element={
           <PrivateRoute>
-            <HistorialPage />
+            <MainLayout><HistorialPage /></MainLayout>
           </PrivateRoute>
         } />
-
-        {/* Ruta para HU-04: Registro de tratamiento específico */}
-        <Route path="/tratamientos/nuevo" element={
+        
+        <Route path="/solicitudes" element={
           <PrivateRoute>
-            <TratamientosPage modo="nuevo" />
+            <MainLayout><SolicitudesPage /></MainLayout>
           </PrivateRoute>
         } />
-
-        <Route path="/tratamientos/:id" element={
-          <PrivateRoute>
-            <TratamientosPage modo="editar" />
-          </PrivateRoute>
-        } />
-
-        {/* Ruta para ver historial de un paciente específico */}
-        <Route path="/historial/paciente/:pacienteId" element={
-          <PrivateRoute>
-            <HistorialPage />
-          </PrivateRoute>
-        } />
-
-        {/* Ruta por defecto - redirigir a home si no coincide ninguna */}
+        
+        {/* Ruta por defecto - redirige a home */}
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
     </BrowserRouter>
   );
-}
+};

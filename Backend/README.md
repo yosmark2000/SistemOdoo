@@ -98,7 +98,7 @@ Backend/
 │
 ├── .env # 🔐 Variables de entorno
 ├── requirements.txt # 📦 Dependencias del proyecto
-└── run.py # 🚀 Script de ejecución 
+└── run.py # 🚀 Script de ejecución
 
 
 ## 📋 REQUISITOS PREVIOS
